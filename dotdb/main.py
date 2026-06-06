@@ -1,17 +1,21 @@
 import numpy as np
+import pickle
 
 class DataBase:
     def __init__(self, Dimensions, Path):
         self.dimensions = Dimensions
+        self.path = Path
         self.DB = []
     def insert(self, point):
         if len(point) != self.dimensions:
             raise ValueError("Point dimensions do not match database dimensions")
         self.DB.append(point)
     def save(self):
-        pass
+        with open(self.path, 'wb') as f:
+            pickle.dump(self.DB, f)
     def load(self):
-        pass
+        with open(self.path, 'rb') as f:
+            self.DB = pickle.load(f)
     def delete(self):
         pass
     def search(self, point, k):
