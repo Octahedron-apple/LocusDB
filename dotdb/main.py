@@ -1,5 +1,6 @@
 import numpy as np
 import pickle
+import os
 
 class DataBase:
     def __init__(self, Dimensions, Path):
@@ -16,8 +17,13 @@ class DataBase:
     def load(self):
         with open(self.path, 'rb') as f:
             self.DB = pickle.load(f)
-    def delete(self):
-        pass
+    def delete(self, text=None):
+        if text is None:
+            self.DB = []
+            if os.path.exists(self.path):
+                os.remove(self.path)
+        else:
+            self.DB = [p for p in self.DB if p.text != text]
     def search(self, point, k):
         query_vector = np.array(point.embedding)
         query_norm = np.linalg.norm(query_vector)
