@@ -1,0 +1,41 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  # Allows you to trigger the publish workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    name: Build and Publish
+    runs-on: ubuntu-latest
+    
+    # These permissions are mandatory for PyPI Trusted Publishing (OIDC)
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.x"
+
+    - name: Install build tools
+      run: python -m pip install --upgrade pip build
+
+    - name: Build a binary wheel and a source tarball
+      run: python -m build
+
+    - name: Publish package to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      # IMPORTANT: To use this passwordless approach, you must set up "Trusted Publishing"
+      # in your PyPI account settings and link it to this GitHub repository.
+      
+      # If you prefer the old way (using a token), uncomment the lines below and 
+      # add your token to GitHub Secrets as PYPI_API_TOKEN
+      # with:
+      #   password: ${{ secrets.PYPI_API_TOKEN }}
