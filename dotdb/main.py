@@ -8,7 +8,7 @@ class DataBase:
         self.path = Path
         self.DB = []
     def insert(self, point):
-        if len(point) != self.dimensions:
+        if point.dimensions != self.dimensions:
             raise ValueError("Point dimensions do not match database dimensions")
         self.DB.append(point)
     def save(self):
