@@ -61,8 +61,16 @@ def test_insert_and_search(db, test_data):
     query_text, query_emb = test_data[0]
     query_point = point("query", dim, query_emb)
     
-    results = db.search(query_point, k=2)
-    assert len(results) == 2
+    results = db.search(query_point, k=len(test_data))
+    assert len(results) == len(test_data)
+    
+    for i in range(len(results) - 1):
+        assert results[i][0] >= results[i+1][0]
+        
+    for score, p in results:
+        assert isinstance(score, float)
+        assert p.text in [t for t, _ in test_data]
+        
     score, p = results[0]
     assert p.text == query_text
     assert score > 0.99
