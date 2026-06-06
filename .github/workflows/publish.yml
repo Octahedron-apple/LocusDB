@@ -10,6 +10,7 @@ jobs:
   build-and-publish:
     name: Build and Publish
     runs-on: ubuntu-latest
+    environment: pypi
     
     # These permissions are mandatory for PyPI Trusted Publishing (OIDC)
     permissions:
