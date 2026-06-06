@@ -1,14 +1,40 @@
 import numpy as np
 
 class DataBase:
-    def __init__(self, Dimensions):
+    def __init__(self, Dimensions, Path):
         self.dimensions = Dimensions
         self.DB = []
-
     def insert(self, point):
-        
+        if len(point) != self.dimensions:
+            raise ValueError("Point dimensions do not match database dimensions")
+        self.DB.append(point)
+    def save(self):
+        pass
+    def load(self):
+        pass
+    def delete(self):
+        pass
+    def search(self, point, k):
+        query_vector = np.array(point.embedding)
+        query_norm = np.linalg.norm(query_vector)
+        results = []
+        for db_point in self.DB:
+            db_vector = np.array(db_point.embedding)
+            db_norm = np.linalg.norm(db_vector)
+            if query_norm == 0 or db_norm == 0:
+                similarity = 0.0
+            else:
+                similarity = np.dot(query_vector, db_vector) / (query_norm * db_norm)    
+            results.append((similarity, db_point))
+        def get_similarity(item):
+            return item[0]     
+        results.sort(key=get_similarity, reverse=True)
+        return results[:k]
+
+class point:
+    def __init__(self, text, dimensions, embedding):
+        self.text=text
+        self.dimensions=dimensions
+        self.embedding=embedding
 
 
-
-   
-    
