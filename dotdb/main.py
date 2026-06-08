@@ -25,21 +25,19 @@ class DataBase:
         else:
             self.DB = [p for p in self.DB if p.text != text]
     def search(self, point, k):
+        if not self.DB:
+            return []
         query_vector = np.array(point.embedding)
         query_norm = np.linalg.norm(query_vector)
-        results = []
-        for db_point in self.DB:
-            db_vector = np.array(db_point.embedding)
-            db_norm = np.linalg.norm(db_vector)
-            if query_norm == 0 or db_norm == 0:
-                similarity = 0.0
-            else:
-                similarity = np.dot(query_vector, db_vector) / (query_norm * db_norm)    
-            results.append((similarity, db_point))
-        def get_similarity(item):
-            return item[0]     
-        results.sort(key=get_similarity, reverse=True)
-        return results[:k]
+        db_embeddings = np.array([p.embedding for p in self.DB])
+        db_norms = np.linalg.norm(db_embeddings, axis=1)
+        similarities = np.zeros(len(self.DB))
+        if query_norm != 0:
+            valid_norms = db_norms != 0
+            dot_products = np.dot(db_embeddings, query_vector)
+            similarities[valid_norms] = dot_products[valid_norms] / (query_norm * db_norms[valid_norms])
+        top_indices = np.argsort(similarities)[::-1][:k]
+        return [(similarities[i], self.DB[i]) for i in top_indices]
 
 class point:
     def __init__(self, text, dimensions, embedding):
