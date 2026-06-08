@@ -1,2 +1,2 @@
-# LocusDB
+# DotDB
 A Vector Database
